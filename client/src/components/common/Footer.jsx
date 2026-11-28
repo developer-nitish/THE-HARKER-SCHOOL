@@ -5,19 +5,69 @@ import {
   Phone,
   Mail,
   Clock,
-  Globe,
-  Camera,
-  PlayCircle,
-  Briefcase,
-  Share2,
-  MessageCircle,
   ShieldAlert,
   FileWarning,
   ExternalLink,
   CheckCircle2,
   X,
   Send,
+  BookOpen,
 } from "lucide-react";
+
+const CAMPUS_ADDRESS =
+  "KHIZERSARAI (GAYA JI), NEAR-KENI MORE, PIN CODE -824233";
+const CAMPUS_PHONE = "7544044176";
+const MAP_QUERY = encodeURIComponent(
+  "Khizersarai, Near Keni More, Gaya, Bihar 824233"
+);
+
+const CURRICULUM_PILLARS = [
+  {
+    title: "Global Curriculum",
+    items: [
+      "International Standards",
+      "English Excellence",
+      "Holistic Learning",
+      "Global Perspective",
+    ],
+  },
+  {
+    title: "Financial Literacy",
+    items: [
+      "Smart Money Management",
+      "Saving & Investing Basics",
+      "Entrepreneurship for Kids",
+      "Financial Independence",
+    ],
+  },
+  {
+    title: "AI & Robotics",
+    items: [
+      "Robotics Lab",
+      "Coding & AI",
+      "Problem Solving",
+      "Innovation Projects",
+    ],
+  },
+  {
+    title: "Space Education",
+    items: [
+      "Astronomy Club",
+      "Model Rocketry",
+      "Space Missions & Projects",
+      "ISRO & NASA Insights",
+    ],
+  },
+];
+
+const CO_CURRICULAR_TAGS = [
+  "Interactive Learning",
+  "STEM Activities",
+  "Sports & Wellness",
+  "Art & Creativity",
+  "Music & Dance",
+  "Digital Learning",
+];
 
 const QUICK_LINKS = [
   { label: "Home", href: "#home" },
@@ -30,7 +80,7 @@ const QUICK_LINKS = [
 
 const POLICY_LINKS = [
   { label: "Code of Conduct & Discipline", href: "#conduct" },
-  { label: "Child Safety & POSCO Policy", href: "#safety" },
+  { label: "Child Safety & POCSO Policy", href: "#safety" },
   { label: "Anti-Ragging & Bullying Charter", href: "#anti-bullying" },
   { label: "Privacy & Data Policy", href: "#privacy" },
   { label: "Fee & Refund Guidelines", href: "#fees" },
@@ -39,33 +89,99 @@ const POLICY_LINKS = [
 const SOCIAL_LINKS = [
   {
     name: "Facebook",
-    href: "https://facebook.com",
-    icon: <Globe size={18} />,
+    href: "https://www.facebook.com/profile.php?id=61597149745221",
+    brandColor: "#1877F2",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+      </svg>
+    ),
   },
   {
     name: "Instagram",
-    href: "https://instagram.com",
-    icon: <Camera size={18} />,
+    href: "https://www.instagram.com/theharkerschool/",
+    brandColor: "#E4405F",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+      </svg>
+    ),
   },
   {
     name: "YouTube",
-    href: "https://youtube.com",
-    icon: <PlayCircle size={18} />,
+    href: "https://www.youtube.com/channel/UCfx_rBJlAHjU4GtUl-f_MIg",
+    brandColor: "#FF0000",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      </svg>
+    ),
   },
-  {
-    name: "LinkedIn",
-    href: "https://linkedin.com",
-    icon: <Briefcase size={18} />,
-  },
-  {
-    name: "X (Twitter)",
-    href: "https://x.com",
-    icon: <Share2 size={18} />,
-  },
+  // {
+  //   name: "LinkedIn",
+  //   href: "https://linkedin.com",
+  //   brandColor: "#0A66C2",
+  //   icon: (
+  //     <svg
+  //       width="18"
+  //       height="18"
+  //       viewBox="0 0 24 24"
+  //       fill="currentColor"
+  //       aria-hidden="true"
+  //     >
+  //       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  //     </svg>
+  //   ),
+  // },
+  // {
+  //   name: "X (Twitter)",
+  //   href: "https://x.com",
+  //   brandColor: "#000000",
+  //   icon: (
+  //     <svg
+  //       width="17"
+  //       height="17"
+  //       viewBox="0 0 24 24"
+  //       fill="currentColor"
+  //       aria-hidden="true"
+  //     >
+  //       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  //     </svg>
+  //   ),
+  // },
   {
     name: "WhatsApp Helpdesk",
-    href: "https://whatsapp.com",
-    icon: <MessageCircle size={18} />,
+   href: "https://wa.me/917544044176",
+    brandColor: "#25D366",
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.45 0 .09 5.36.09 11.95c0 2.1.55 4.15 1.6 5.96L0 24l6.25-1.64a11.92 11.92 0 0 0 5.79 1.48h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.48-8.41zM12.05 21.82h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.83 9.83 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.81 9.81 0 0 1 2.89 6.98c0 5.45-4.43 9.86-9.88 9.86zm5.42-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.07 4.47.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z" />
+      </svg>
+    ),
   },
 ];
 
@@ -117,8 +233,66 @@ const Footer = () => {
     <>
       <footer id="contact" className="harker-footer pt-5">
         <div className="container pb-4">
+          {/* Curriculum Block Inside Footer */}
+          <div
+            id="curriculum"
+            className="rounded-4 p-4 mb-5"
+            style={{
+              background: "rgba(255, 255, 255, 0.04)",
+              border: "1px solid rgba(255, 255, 255, 0.12)",
+            }}
+          >
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div className="d-flex align-items-center gap-2">
+                <BookOpen size={20} className="text-warning flex-shrink-0" />
+                <h3 className="h5 fw-bold text-white mb-0">
+                  Curriculum Highlights
+                </h3>
+              </div>
+              <div className="d-flex flex-wrap gap-2">
+                {CO_CURRICULAR_TAGS.map((tag) => (
+                  <span
+                    key={tag}
+                    className="badge rounded-pill px-3 py-2 fw-normal"
+                    style={{
+                      background: "rgba(217, 119, 6, 0.16)",
+                      border: "1px solid rgba(251, 191, 36, 0.35)",
+                      color: "#fde68a",
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="row g-3 g-lg-4">
+              {CURRICULUM_PILLARS.map((pillar) => (
+                <div className="col-12 col-sm-6 col-xl-3" key={pillar.title}>
+                  <div
+                    className="h-100 rounded-3 p-3"
+                    style={{
+                      background: "rgba(0, 0, 0, 0.22)",
+                      border: "1px solid rgba(255, 255, 255, 0.08)",
+                    }}
+                  >
+                    <h4 className="h6 fw-bold text-warning mb-2">
+                      {pillar.title}
+                    </h4>
+                    <ul className="list-unstyled d-flex flex-column gap-1 small mb-0 text-light opacity-75">
+                      {pillar.items.map((item) => (
+                        <li key={item}>• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Main Footer Columns */}
           <div className="row g-4 g-lg-5">
-            {/* Column 1: School Brand, About & Social Media */}
+            {/* Column 1: School Brand, About, Address, Phone & Social Media */}
             <div className="col-12 col-lg-4">
               <a
                 href="#home"
@@ -151,37 +325,35 @@ const Footer = () => {
                 modern campus facilities.
               </p>
 
-              {/* Contact Info */}
               <ul className="list-unstyled d-flex flex-column gap-2 small mb-4">
                 <li className="d-flex align-items-start gap-2">
                   <MapPin
                     size={16}
                     className="text-warning flex-shrink-0 mt-1"
                   />
-                  <span>500 Saratoga Ave, San Jose, CA 95129 (Main Campus)</span>
+                  <span>{CAMPUS_ADDRESS}</span>
                 </li>
                 <li className="d-flex align-items-center gap-2">
                   <Phone size={16} className="text-warning flex-shrink-0" />
-                  <a href="tel:+14085550192" className="harker-footer-link">
-                    +1 (408) 555-0192
+                  <a href={`tel:${CAMPUS_PHONE}`} className="harker-footer-link">
+                    {CAMPUS_PHONE}
                   </a>
                 </li>
                 <li className="d-flex align-items-center gap-2">
                   <Mail size={16} className="text-warning flex-shrink-0" />
                   <a
-                    href="mailto:admissions@theharkerschool.in"
+                    href="mailto:schooltheharker@gmail.com"
                     className="harker-footer-link"
                   >
-                    admissions@theharkerschool.in
+                    schooltheharker@gmail.com
                   </a>
                 </li>
                 <li className="d-flex align-items-center gap-2">
                   <Clock size={16} className="text-warning flex-shrink-0" />
-                  <span>Mon – Fri: 8:00 AM – 4:30 PM</span>
+                  <span>Mon – Sat: 8:00 AM – 4:30 PM</span>
                 </li>
               </ul>
 
-              {/* Social Media Accounts */}
               <div>
                 <div className="small fw-semibold text-white mb-2">
                   Connect With Us on Social Media
@@ -194,6 +366,7 @@ const Footer = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="harker-social-btn"
+                      style={{ "--brand-color": item.brandColor }}
                       aria-label={item.name}
                       title={item.name}
                     >
@@ -204,7 +377,7 @@ const Footer = () => {
               </div>
             </div>
 
-            {/* Column 2: Quick Links & School Policies / Complaints Box */}
+            {/* Column 2: Quick Links, Governance & Complaints Box */}
             <div className="col-12 col-sm-6 col-lg-4">
               <div className="row g-3">
                 <div className="col-6">
@@ -236,7 +409,6 @@ const Footer = () => {
                 </div>
               </div>
 
-              {/* Complaints & Grievance Redressal Card */}
               <div className="harker-complaint-card mt-4">
                 <div className="d-flex align-items-center gap-2 mb-2">
                   <ShieldAlert
@@ -275,8 +447,8 @@ const Footer = () => {
               <h4 className="harker-footer-heading">Campus Location Map</h4>
               <div className="harker-map-frame-wrap mb-3">
                 <iframe
-                  title="The Harker School Campus Map"
-                  src="https://www.google.com/maps?q=500+Saratoga+Ave,+San+Jose,+CA+95129&output=embed"
+                  title="The Harker School Khizersarai Campus Map"
+                  src={`https://www.google.com/maps?q=${MAP_QUERY}&output=embed`}
                   width="100%"
                   height="225"
                   style={{ border: 0, display: "block" }}
@@ -287,10 +459,10 @@ const Footer = () => {
               </div>
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
                 <span className="text-light opacity-75">
-                  Bus Routes &amp; Visitor Parking Available
+                  Near Keni More, Khizersarai (824233)
                 </span>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=500+Saratoga+Ave,+San+Jose,+CA+95129"
+                  href={`https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="harker-footer-link fw-semibold"
@@ -303,18 +475,11 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Copyright Strip */}
+        {/* Bottom Copyright & Developer Credit Strip */}
         <div className="harker-footer-bottom py-3">
           <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-center text-md-start">
-            <div>
-              © {new Date().getFullYear()} THE HARKER SCHOOL. All rights
-              reserved.
-            </div>
-            <div className="d-flex flex-wrap justify-content-center gap-3">
-              <span>Child Safety Helpline: +1 (408) 555-0199</span>
-              <span>•</span>
-              <span>theharkerschool.in</span>
-            </div>
+            <div>@reserved by harker school</div>
+            <div>developed by nitish kumar</div>
           </div>
         </div>
       </footer>
@@ -496,7 +661,7 @@ const Footer = () => {
                           type="text"
                           name="contactInfo"
                           className="form-control"
-                          placeholder="e.g. parent@example.com or +1 408..."
+                          placeholder={`e.g. parent@example.com or ${CAMPUS_PHONE}`}
                           value={complaintForm.contactInfo}
                           onChange={handleFieldChange}
                           required={!complaintForm.anonymous}

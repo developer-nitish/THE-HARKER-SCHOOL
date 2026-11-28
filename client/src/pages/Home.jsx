@@ -1,145 +1,275 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   ArrowRight,
   BookOpen,
   Globe,
-  Users,
+  Coins,
+  Bot,
+  Rocket,
   Sparkles,
-  Cpu,
-  Palette,
-  Award,
-  Layers,
   CheckCircle2,
+  FlaskConical,
+  Trophy,
+  Palette,
+  Music,
+  Laptop,
+  Layers,
+  ExternalLink,
 } from "lucide-react";
 
 const HERO_SLIDES = [
   {
-    id: "slide-campus",
-    badge: "INTERNATIONAL INSTITUTION • K–12",
-    title: "Inspiring Curious Minds at The Harker School",
+    id: "slide-global-curriculum",
+    badge: "CURRICULUM PILLAR 01 • GLOBAL EXCELLENCE",
+    title: "Global Curriculum",
     description:
-      "A dynamic international learning community nurturing academic excellence, creative problem-solving, character, and lifelong curiosity from early childhood to graduation.",
-    image: "/hero.png",
+      "World-class academic framework designed to build strong communication, critical thinking, and international readiness from early grades onward.",
+    image:
+      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1600&q=80",
     overlayClass: "harker-overlay-emerald",
-    primaryCta: { label: "Explore Admissions", href: "#admissions" },
-    secondaryCta: { label: "Academic Programs", href: "#academics" },
+    points: [
+      "International Standards",
+      "English Excellence",
+      "Holistic Learning",
+      "Global Perspective",
+    ],
+    primaryCta: {
+      label: "Explore Global Curriculum",
+      href: "/curriculum/global-curriculum",
+    },
+    secondaryCta: { label: "All Programs", href: "#curriculum" },
   },
   {
-    id: "slide-junior",
-    badge: "JUNIOR WING • GRADES K–5",
-    title: "Playful Discovery & Strong Foundations for Young Learners",
+    id: "slide-financial-literacy",
+    badge: "CURRICULUM PILLAR 02 • FUTURE LIFE SKILLS",
+    title: "Financial Literacy",
     description:
-      "Interactive storytelling, hands-on science kits, art studios, and guided phonics designed to build confidence and joy in every junior student.",
-    image: "/hero.png",
+      "Practical money wisdom taught early—helping young learners understand saving, smart budgeting, investing, and entrepreneurial thinking.",
+    image:
+      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1600&q=80",
     overlayClass: "harker-overlay-gold",
-    primaryCta: { label: "Junior Wing Guide", href: "#wings" },
-    secondaryCta: { label: "Apply for Junior Wing", href: "#admissions" },
+    points: [
+      "Smart Money Management",
+      "Saving & Investing Basics",
+      "Entrepreneurship for Kids",
+      "Financial Independence",
+    ],
+    primaryCta: {
+      label: "Explore Financial Literacy",
+      href: "/curriculum/financial-literacy",
+    },
+    secondaryCta: { label: "All Programs", href: "#curriculum" },
   },
   {
-    id: "slide-senior",
-    badge: "SENIOR WING • GRADES 6–12",
-    title: "Research, Leadership & Global Readiness for Senior Scholars",
+    id: "slide-ai-robotics",
+    badge: "CURRICULUM PILLAR 03 • FUTURE TECH LAB",
+    title: "AI & Robotics",
     description:
-      "Rigorous honors & AP pathways, independent research mentors, debate, and career guidance preparing high school students for top global universities.",
-    image: "/hero.png",
-    overlayClass: "harker-overlay-navy",
-    primaryCta: { label: "Senior Wing Programs", href: "#wings" },
-    secondaryCta: { label: "Schedule Campus Tour", href: "#admissions" },
-  },
-  {
-    id: "slide-stem",
-    badge: "2D/3D DESIGN, CODING & ROBOTICS LABS",
-    title: "Where Imagination Meets Modern Technology & Motion Design",
-    description:
-      "Students experiment with 3D modeling, interactive simulations, coding, and robotics—turning bold ideas into real-world prototypes.",
-    image: "/hero.png",
+      "Hands-on robotics engineering, coding, and artificial intelligence projects where students turn creative ideas into working prototypes.",
+    image:
+      "https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?auto=format&fit=crop&w=1600&q=80",
     overlayClass: "harker-overlay-tech",
-    primaryCta: { label: "Discover Innovation Labs", href: "#campus-life" },
-    secondaryCta: { label: "View Curriculum", href: "#academics" },
+    points: [
+      "Robotics Lab",
+      "Coding & AI",
+      "Problem Solving",
+      "Innovation Projects",
+    ],
+    primaryCta: {
+      label: "Explore AI & Robotics",
+      href: "/curriculum/ai-robotics",
+    },
+    secondaryCta: { label: "All Programs", href: "#curriculum" },
+  },
+  {
+    id: "slide-space-education",
+    badge: "CURRICULUM PILLAR 04 • COSMOS & DISCOVERY",
+    title: "Space Education",
+    description:
+      "Inspiring young scientists to look beyond the horizon through astronomy sessions, model rocketry, and real ISRO & NASA mission insights.",
+    image:
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=80",
+    overlayClass: "harker-overlay-navy",
+    points: [
+      "Astronomy Club",
+      "Model Rocketry",
+      "Space Missions & Projects",
+      "ISRO & NASA Insights",
+    ],
+    primaryCta: {
+      label: "Explore Space Education",
+      href: "/curriculum/space-education",
+    },
+    secondaryCta: { label: "All Programs", href: "#curriculum" },
+  },
+  {
+    id: "slide-holistic-activities",
+    badge: "CURRICULUM PILLAR 05 • BEYOND CLASSROOMS",
+    title: "Interactive Learning, STEM, Sports & Creative Arts",
+    description:
+      "Balanced all-round development blending STEM experimentation, digital classrooms, physical sports, visual art, music, and dance.",
+    image:
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80",
+    overlayClass: "harker-overlay-emerald",
+    points: [
+      "Interactive Learning",
+      "STEM Activities",
+      "Sports & Wellness",
+      "Art & Creativity",
+      "Music & Dance",
+      "Digital Learning",
+    ],
+    primaryCta: {
+      label: "Explore Holistic Activities",
+      href: "#curriculum",
+    },
+    secondaryCta: { label: "Campus Highlights", href: "#campus-life" },
   },
 ];
 
 const HIGHLIGHTS = [
   {
     icon: <BookOpen size={22} color="#065f46" />,
-    tag: "K–12 Curriculum",
-    title: "Rigorous Academics",
-    desc: "Structured inquiry-based learning, analytical writing, and quantitative mastery tailored to age-appropriate milestones.",
+    tag: "Global Curriculum",
+    title: "International Standards",
+    desc: "English excellence, holistic learning, and a global perspective designed to build confident communicators.",
   },
   {
-    icon: <Globe size={22} color="#065f46" />,
-    tag: "Worldwide Exposure",
-    title: "Global Perspective",
-    desc: "Cross-cultural exchange, MUN & global seminars, and collaborative projects that broaden students' worldview.",
+    icon: <Bot size={22} color="#b45309" />,
+    tag: "AI, Robotics & Space",
+    title: "Future-Ready STEM Labs",
+    desc: "Robotics lab, coding & AI, model rocketry, astronomy club, and ISRO & NASA mission insights.",
   },
   {
-    icon: <Users size={22} color="#065f46" />,
-    tag: "Holistic Growth",
-    title: "Vibrant Campus Life",
-    desc: "Athletics, performing arts, 2D/3D visual studios, and leadership clubs where every student finds their voice.",
+    icon: <Coins size={22} color="#065f46" />,
+    tag: "Life & Creative Skills",
+    title: "Financial & Holistic Growth",
+    desc: "Smart money management, entrepreneurship for kids, sports & wellness, art, music, dance, and digital learning.",
   },
 ];
 
-const STUDENT_WINGS = [
+const CURRICULUM_MODULES = [
   {
-    id: "junior",
-    group: "Junior Students (K–5)",
-    badge: "Ages 5 – 11",
-    accent: "bg-warning text-dark",
-    icon: <Palette size={20} color="#b45309" />,
-    summary:
-      "Warm, activity-rich classrooms focused on joyful curiosity, foundational literacy & numeracy, motor skills, and creative expression.",
+    id: "global-curriculum",
+    title: "Global Curriculum",
+    badge: "Core Foundation",
+    icon: <Globe size={20} color="#065f46" />,
+    image:
+      "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80",
+    href: "/curriculum/global-curriculum",
     points: [
-      "Visual storytelling, 2D craft & clay/3D tactile learning",
-      "Guided reading, foundational math & nature discovery",
-      "Small class sizes with dedicated homeroom & care mentors",
+      "International Standards",
+      "English Excellence",
+      "Holistic Learning",
+      "Global Perspective",
     ],
   },
   {
-    id: "middle",
-    group: "Middle School Explorers (6–8)",
-    badge: "Ages 11 – 14",
-    accent: "bg-success text-white",
-    icon: <Layers size={20} color="#065f46" />,
-    summary:
-      "A bridge stage encouraging independent thinking, collaborative teamwork, digital literacy, and exploring diverse clubs & sports.",
+    id: "financial-literacy",
+    title: "Financial Literacy",
+    badge: "Life Skills",
+    icon: <Coins size={20} color="#b45309" />,
+    image:
+      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80",
+    href: "/curriculum/financial-literacy",
     points: [
-      "Foundational coding, digital design & science lab experiments",
-      "Public speaking, dramatics, music & inter-house sports",
-      "Study skills, time management & curiosity-driven projects",
+      "Smart Money Management",
+      "Saving & Investing Basics",
+      "Entrepreneurship for Kids",
+      "Financial Independence",
     ],
   },
   {
-    id: "senior",
-    group: "Senior Scholars (9–12)",
-    badge: "Ages 14 – 18",
-    accent: "bg-dark text-white",
-    icon: <Cpu size={20} color="#d97706" />,
-    summary:
-      "High-rigor academic specialization, advanced STEM & humanities seminars, capstone research, and personalized university counseling.",
+    id: "ai-robotics",
+    title: "AI & Robotics",
+    badge: "Technical Lab",
+    icon: <Bot size={20} color="#065f46" />,
+    image:
+      "https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?auto=format&fit=crop&w=900&q=80",
+    href: "/curriculum/ai-robotics",
     points: [
-      "Advanced coursework, AI/IoT & engineering/3D prototyping labs",
-      "Student-led publications, hackathons & leadership councils",
-      "1-on-1 college readiness, portfolio & scholarship guidance",
+      "Robotics Lab",
+      "Coding & AI",
+      "Problem Solving",
+      "Innovation Projects",
     ],
+  },
+  {
+    id: "space-education",
+    title: "Space Education",
+    badge: "Cosmos & Tech",
+    icon: <Rocket size={20} color="#b45309" />,
+    image:
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
+    href: "/curriculum/space-education",
+    points: [
+      "Astronomy Club",
+      "Model Rocketry",
+      "Space Missions & Projects",
+      "ISRO & NASA Insights",
+    ],
+  },
+];
+
+const CO_CURRICULAR_CARDS = [
+  {
+    title: "Interactive Learning",
+    icon: <Layers size={18} color="#065f46" />,
+    image:
+      "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80",
+    href: "/curriculum/interactive-learning",
+    desc: "Activity-driven classrooms with visual clarity and active student participation.",
+  },
+  {
+    title: "STEM Activities",
+    icon: <FlaskConical size={18} color="#b45309" />,
+    image:
+      "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80",
+    href: "/curriculum/stem-activities",
+    desc: "Hands-on science experiments, engineering models, and analytical problem solving.",
+  },
+  {
+    title: "Sports & Wellness",
+    icon: <Trophy size={18} color="#065f46" />,
+    image:
+      "https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=600&q=80",
+    href: "/curriculum/sports-wellness",
+    desc: "Physical fitness, outdoor athletics, yoga, teamwork, and mental well-being.",
+  },
+  {
+    title: "Art & Creativity",
+    icon: <Palette size={18} color="#b45309" />,
+    image:
+      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80",
+    href: "/curriculum/art-creativity",
+    desc: "Painting, sketching, visual craft, and imaginative creative expression.",
+  },
+  {
+    title: "Music & Dance",
+    icon: <Music size={18} color="#065f46" />,
+    image:
+      "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80",
+    href: "/curriculum/music-dance",
+    desc: "Vocal & instrumental music, rhythm, dance, and stage confidence.",
+  },
+  {
+    title: "Digital Learning",
+    icon: <Laptop size={18} color="#b45309" />,
+    image:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80",
+    href: "/curriculum/digital-learning",
+    desc: "Smart digital classrooms, modern educational tools, and safe cyber literacy.",
   },
 ];
 
 const KEY_METRICS = [
-  { value: "12:1", label: "Student–Teacher Ratio" },
-  { value: "45+", label: "Clubs, Arts & STEM Labs" },
-  { value: "100%", label: "University Guidance Support" },
-  { value: "K–12", label: "Seamless Growth Pathway" },
+  { value: "4 Pillars", label: "Global, Finance, AI & Space" },
+  { value: "STEM + AI", label: "Robotics & Innovation Labs" },
+  { value: "100%", label: "Interactive & Digital Learning" },
+  { value: "K–12", label: "Holistic Student Growth" },
 ];
 
 const Home = () => {
-  const [selectedWing, setSelectedWing] = useState("all");
-
-  const visibleWings =
-    selectedWing === "all"
-      ? STUDENT_WINGS
-      : STUDENT_WINGS.filter((wing) => wing.id === selectedWing);
-
   const handleImageFallback = (e) => {
     if (!e.currentTarget.dataset.fallbackApplied) {
       e.currentTarget.dataset.fallbackApplied = "true";
@@ -149,13 +279,16 @@ const Home = () => {
 
   return (
     <main id="home">
-      {/* 1. Bootstrap 4-Slide Hero Carousel with 2D/3D Motion Accents */}
-      <section className="harker-hero-section" aria-label="Featured School Highlights">
+      {/* 1. Peel-Style Hero Carousel with Curriculum Pillars & Images */}
+      <section
+        className="harker-hero-section"
+        aria-label="Curriculum Highlights Slider"
+      >
         <div
           id="harkerHeroCarousel"
           className="carousel slide carousel-fade"
           data-bs-ride="carousel"
-          data-bs-interval="5500"
+          data-bs-interval="5000"
         >
           {/* Slide Indicators */}
           <div className="carousel-indicators mb-4">
@@ -167,7 +300,7 @@ const Home = () => {
                 data-bs-slide-to={index}
                 className={index === 0 ? "active" : ""}
                 aria-current={index === 0 ? "true" : undefined}
-                aria-label={`Slide ${index + 1}: ${slide.badge}`}
+                aria-label={`Slide ${index + 1}: ${slide.title}`}
               />
             ))}
           </div>
@@ -179,46 +312,95 @@ const Home = () => {
                 key={slide.id}
                 className={`carousel-item ${idx === 0 ? "active" : ""}`}
               >
-                <div className="harker-slide-wrapper">
+                <div className="harker-peel-slide">
                   <img
                     src={slide.image}
                     alt={slide.title}
-                    className="harker-slide-bg"
+                    className="harker-peel-bg"
                     onError={handleImageFallback}
                   />
                   <div className={`harker-slide-overlay ${slide.overlayClass}`} />
 
-                  {/* Subtle 2D & 3D Floating Motion Elements */}
-                  <div className="harker-3d-shape harker-shape-cube" aria-hidden="true" />
-                  <div className="harker-3d-shape harker-shape-ring" aria-hidden="true" />
-                  <div className="harker-3d-shape harker-shape-pill" aria-hidden="true" />
+                  {/* Decorative Corner Peel Effect */}
+                  <div className="harker-peel-corner" aria-hidden="true" />
 
-                  {/* Slide Content */}
-                  <div className="container harker-hero-content">
-                    <span className="harker-hero-badge mb-3">
-                      <Sparkles size={14} />
-                      <span>{slide.badge}</span>
-                    </span>
+                  <div className="container position-relative" style={{ zIndex: 3 }}>
+                    <div className="row align-items-center g-4 py-5">
+                      {/* Left Column: Title, Description & Curriculum Points */}
+                      <div className="col-12 col-lg-7">
+                        <span className="harker-hero-badge mb-3">
+                          <Sparkles size={14} />
+                          <span>{slide.badge}</span>
+                        </span>
 
-                    <h1 className="harker-hero-title mb-3">{slide.title}</h1>
+                        <h1 className="harker-hero-title mb-3">
+                          {slide.title}
+                        </h1>
 
-                    <p className="harker-hero-desc mb-4">{slide.description}</p>
+                        <p className="harker-hero-desc mb-3">
+                          {slide.description}
+                        </p>
 
-                    <div className="d-flex flex-wrap gap-3">
-                      <a
-                        href={slide.primaryCta.href}
-                        className="btn harker-btn-gold d-inline-flex align-items-center gap-2"
-                      >
-                        <span>{slide.primaryCta.label}</span>
-                        <ArrowRight size={17} />
-                      </a>
+                        {/* Curriculum Topic Pills */}
+                        <div className="d-flex flex-wrap gap-2 mb-4">
+                          {slide.points.map((pt) => (
+                            <span key={pt} className="harker-slide-pill">
+                              <CheckCircle2 size={14} className="text-warning" />
+                              <span>{pt}</span>
+                            </span>
+                          ))}
+                        </div>
 
-                      <a
-                        href={slide.secondaryCta.href}
-                        className="btn harker-btn-glass d-inline-flex align-items-center gap-2"
-                      >
-                        <span>{slide.secondaryCta.label}</span>
-                      </a>
+                        <div className="d-flex flex-wrap gap-3">
+                          <a
+                            href={slide.primaryCta.href}
+                            target={
+                              slide.primaryCta.href.startsWith("/")
+                                ? "_blank"
+                                : undefined
+                            }
+                            rel={
+                              slide.primaryCta.href.startsWith("/")
+                                ? "noopener noreferrer"
+                                : undefined
+                            }
+                            className="btn harker-btn-gold d-inline-flex align-items-center gap-2"
+                          >
+                            <span>{slide.primaryCta.label}</span>
+                            <ArrowRight size={17} />
+                          </a>
+
+                          <a
+                            href={slide.secondaryCta.href}
+                            className="btn harker-btn-glass d-inline-flex align-items-center gap-2"
+                          >
+                            <span>{slide.secondaryCta.label}</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Right Column: 3D Peel Visual Card */}
+                      <div className="col-12 col-lg-5 d-none d-lg-block">
+                        <div className="harker-peel-preview-card">
+                          <img
+                            src={slide.image}
+                            alt={slide.title}
+                            className="harker-peel-preview-img mb-3"
+                            onError={handleImageFallback}
+                          />
+                          <div className="d-flex align-items-center justify-content-between text-white">
+                            <div>
+                              <div className="fw-bold">{slide.title}</div>
+                              <small className="text-warning">
+                                The Harker School Curriculum
+                              </small>
+                            </div>
+                            <span className="badge bg-warning text-dark fw-bold">
+                              0{idx + 1} / 0{HERO_SLIDES.length}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -263,7 +445,9 @@ const Home = () => {
                     </span>
                   </div>
                   <h3 className="h5 fw-bold text-dark mb-2">{item.title}</h3>
-                  <p className="text-secondary small mb-0 lh-base">{item.desc}</p>
+                  <p className="text-secondary small mb-0 lh-base">
+                    {item.desc}
+                  </p>
                 </article>
               </div>
             ))}
@@ -271,112 +455,131 @@ const Home = () => {
         </div>
       </section>
 
-      {/* 3. Junior & Senior Wings Section (Tailored by Student Stage) */}
-      <section id="wings" className="py-5 bg-light border-top border-bottom">
+      {/* 3. Complete Curriculum Showcase (All Clickable -> Opens in New Page) */}
+      <section id="curriculum" className="py-5 bg-light border-top border-bottom">
         <div className="container py-2">
-          <div className="row align-items-end justify-content-between g-3 mb-4">
-            <div className="col-lg-7">
-              <span className="text-uppercase fw-bold small text-warning tracking-wide">
-                Tailored Learning Pathways
-              </span>
-              <h2 className="fw-bold text-dark mt-1 mb-2">
-                Designed for Both Junior &amp; Senior Students
-              </h2>
-              <p className="text-secondary mb-0">
-                Har age group ke bachhon ki zaroorat alag hoti hai—chhote bachhon ke liye
-                creative play aur bade bachhon ke liye deep research, coding &amp; leadership.
-              </p>
-            </div>
-
-            {/* Interactive Stage Filter Buttons */}
-            <div className="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
-              <button
-                type="button"
-                onClick={() => setSelectedWing("all")}
-                className={`btn harker-wing-btn ${
-                  selectedWing === "all"
-                    ? "btn-success"
-                    : "btn-outline-secondary bg-white"
-                }`}
-              >
-                All Wings
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedWing("junior")}
-                className={`btn harker-wing-btn ${
-                  selectedWing === "junior"
-                    ? "btn-warning text-dark"
-                    : "btn-outline-secondary bg-white"
-                }`}
-              >
-                Junior (K–5)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedWing("senior")}
-                className={`btn harker-wing-btn ${
-                  selectedWing === "senior"
-                    ? "btn-dark"
-                    : "btn-outline-secondary bg-white"
-                }`}
-              >
-                Senior (6–12)
-              </button>
-            </div>
+          <div className="text-center mb-5">
+            <span className="text-uppercase fw-bold small text-warning">
+              Future-Ready Syllabus
+            </span>
+            <h2 className="fw-bold text-dark mt-1 mb-2">
+              Complete School Curriculum
+            </h2>
+            <p
+              className="text-secondary mx-auto mb-0"
+              style={{ maxWidth: "660px" }}
+            >
+              Global Curriculum, Financial Literacy, AI &amp; Robotics, Space
+              Education, aur holistic co-curricular modules — kisi bhi card par
+              click karke details dekhein.
+            </p>
           </div>
 
-          <div className="row g-4">
-            {visibleWings.map((wing) => (
-              <div
-                key={wing.id}
-                className={
-                  visibleWings.length === 1
-                    ? "col-12"
-                    : "col-12 col-md-6 col-xl-4"
-                }
-              >
-                <div className="harker-3d-card d-flex flex-column justify-content-between">
+          {/* 4 Main Curriculum Modules */}
+          <div className="row g-4 mb-5">
+            {CURRICULUM_MODULES.map((mod) => (
+              <div className="col-12 col-md-6 col-xl-3" key={mod.id}>
+                <div className="harker-3d-card h-100 d-flex flex-column justify-content-between p-0 overflow-hidden">
                   <div>
-                    <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
-                      <div className="d-flex align-items-center gap-2">
-                        <div className="p-2 rounded-3 bg-light border">
-                          {wing.icon}
+                    <a
+                      href={mod.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="d-block"
+                    >
+                      <img
+                        src={mod.image}
+                        alt={mod.title}
+                        className="w-100"
+                        style={{ height: "180px", objectFit: "cover" }}
+                        onError={handleImageFallback}
+                      />
+                    </a>
+
+                    <div className="p-3 pb-0">
+                      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <div className="d-flex align-items-center gap-2">
+                          <div className="p-2 rounded-3 bg-light border">
+                            {mod.icon}
+                          </div>
+                          <h3 className="h6 fw-bold mb-0 text-dark">
+                            {mod.title}
+                          </h3>
                         </div>
-                        <h3 className="h6 fw-bold mb-0 text-dark">
-                          {wing.group}
-                        </h3>
+                        <span className="badge rounded-pill text-bg-light border text-success">
+                          {mod.badge}
+                        </span>
                       </div>
-                      <span className={`badge rounded-pill ${wing.accent}`}>
-                        {wing.badge}
-                      </span>
+
+                      <ul className="list-unstyled d-flex flex-column gap-2 mt-3 mb-3">
+                        {mod.points.map((pt) => (
+                          <li
+                            key={pt}
+                            className="d-flex align-items-start gap-2 small text-dark"
+                          >
+                            <CheckCircle2
+                              size={16}
+                              className="text-success flex-shrink-0 mt-1"
+                            />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-
-                    <p className="text-secondary small mb-3">{wing.summary}</p>
-
-                    <ul className="list-unstyled d-flex flex-column gap-2 mb-4">
-                      {wing.points.map((pt) => (
-                        <li
-                          key={pt}
-                          className="d-flex align-items-start gap-2 small text-dark"
-                        >
-                          <CheckCircle2
-                            size={16}
-                            className="text-success flex-shrink-0 mt-1"
-                          />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
 
-                  <a
-                    href="#admissions"
-                    className="btn btn-sm btn-outline-success fw-semibold align-self-start"
-                  >
-                    Inquire for {wing.badge} →
-                  </a>
+                  <div className="px-3 pb-3">
+                    <a
+                      href={mod.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm btn-outline-success fw-semibold w-100 d-inline-flex align-items-center justify-content-center gap-1"
+                    >
+                      <span>Explore {mod.title}</span>
+                      <ExternalLink size={14} />
+                    </a>
+                  </div>
                 </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 6 Co-Curricular & Interactive Modules */}
+          <div className="row g-3 g-md-4">
+            {CO_CURRICULAR_CARDS.map((card) => (
+              <div className="col-12 col-sm-6 col-lg-4" key={card.title}>
+                <a
+                  href={card.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-decoration-none d-block h-100"
+                >
+                  <div className="harker-3d-card d-flex align-items-center gap-3 p-3">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="rounded-3 border flex-shrink-0"
+                      style={{
+                        width: "74px",
+                        height: "74px",
+                        objectFit: "cover",
+                      }}
+                      onError={handleImageFallback}
+                    />
+                    <div className="flex-grow-1">
+                      <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
+                        <h4 className="h6 fw-bold text-dark mb-0 d-inline-flex align-items-center gap-1">
+                          {card.icon}
+                          <span>{card.title}</span>
+                        </h4>
+                        <ExternalLink size={14} className="text-success" />
+                      </div>
+                      <p className="small text-secondary mb-0 lh-sm">
+                        {card.desc}
+                      </p>
+                    </div>
+                  </div>
+                </a>
               </div>
             ))}
           </div>

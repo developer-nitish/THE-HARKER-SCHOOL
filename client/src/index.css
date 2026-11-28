@@ -180,6 +180,114 @@ body {
 }
 
 /* =========================================
+   THE HARKER SCHOOL - PEEL HERO SLIDER UI
+   ========================================= */
+
+.harker-peel-slide {
+  position: relative;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: #03261d;
+}
+
+.harker-peel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.03);
+  transition: transform 6s ease-out;
+}
+
+.carousel-item.active .harker-peel-bg {
+  transform: scale(1.1);
+}
+
+/* Corner Peel / Fold Effect on Slider */
+.harker-peel-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 115px;
+  height: 115px;
+  background: linear-gradient(
+    225deg,
+    #f8fafc 0%,
+    #e2e8f0 46%,
+    #cbd5e1 50%,
+    rgba(6, 78, 59, 0.85) 52%,
+    rgba(217, 119, 6, 0.9) 100%
+  );
+  border-bottom-left-radius: 26px;
+  box-shadow: -10px 12px 28px rgba(0, 0, 0, 0.42);
+  z-index: 4;
+  transition: width 0.35s ease, height 0.35s ease;
+  pointer-events: none;
+}
+
+.harker-peel-slide:hover .harker-peel-corner {
+  width: 145px;
+  height: 145px;
+}
+
+/* Peel Card Preview on Right Side of Slide */
+.harker-peel-preview-card {
+  position: relative;
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 22px;
+  padding: 1.25rem;
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.38);
+  transform: perspective(900px) rotateY(-6deg) rotateX(2deg);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.harker-peel-preview-card:hover {
+  transform: perspective(900px) rotateY(0deg) rotateX(0deg) translateY(-4px);
+  box-shadow: 0 28px 55px rgba(0, 0, 0, 0.48);
+}
+
+.harker-peel-preview-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid rgba(251, 191, 36, 0.55);
+}
+
+.harker-slide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 767.98px) {
+  .harker-peel-slide {
+    min-height: 500px;
+    padding: 3.5rem 0;
+  }
+  .harker-peel-corner {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* =========================================
    THE HARKER SCHOOL - HOME 2D/3D MOTION UI
    ========================================= */
 
@@ -562,50 +670,90 @@ body {
 /* =========================================
    THE HARKER SCHOOL - CONTACT SECTION UI
    ========================================= */
-
-.harker-contact-section {
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+.harker-footer {
+  background: linear-gradient(180deg, #03261d 0%, #021812 100%);
+  color: #e2e8f0;
+  border-top: 4px solid #b45309;
 }
 
-.harker-contact-banner {
-  background: linear-gradient(115deg, #032e23 0%, #065f46 60%, #047857 100%);
-  border-radius: 20px;
+.harker-footer-heading {
   color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   position: relative;
-  overflow: hidden;
-  box-shadow: 0 18px 40px rgba(6, 78, 59, 0.16);
+  padding-bottom: 0.55rem;
+  margin-bottom: 1.1rem;
 }
 
-.harker-dept-card {
+.harker-footer-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36px;
+  height: 2.5px;
+  border-radius: 2px;
+  background-color: #d97706;
+}
+
+.harker-footer-link {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.harker-footer-link:hover {
+  color: #fbbf24;
+  transform: translateX(3px);
+}
+
+.harker-social-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--brand-color, #064e3b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  transition: all 0.22s ease;
+}
+
+.harker-social-btn:hover {
+  background: var(--brand-color, #d97706);
+  border-color: var(--brand-color, #d97706);
+  color: #ffffff;
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.harker-map-frame-wrap {
   border-radius: 14px;
-  padding: 1.35rem;
-  height: 100%;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  background-color: #0b2921;
 }
 
-.harker-dept-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 16px 32px rgba(6, 78, 59, 0.1);
-  border-color: rgba(6, 95, 70, 0.3);
+.harker-complaint-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  border-radius: 14px;
+  padding: 1.15rem;
 }
 
-.harker-contact-form-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
-}
-
-.harker-faq-btn:not(.collapsed) {
-  background-color: #ecfdf5 !important;
-  color: #064e3b !important;
-  font-weight: 600;
-  box-shadow: none !important;
-}
-
-.harker-faq-btn:focus {
-  box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.14) !important;
+.harker-footer-bottom {
+  background-color: rgba(0, 0, 0, 0.32);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.84rem;
+  color: #94a3b8;
 }

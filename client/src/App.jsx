@@ -1,7 +1,7 @@
 import React from "react";
 import Navbar from "./components/common/Navbar";
 import Home from "./pages/Home";
-import ContactSection from "./components/home/ContactSection";
+import ContactSection from "./pages/ContactSection";
 import Footer from "./components/common/Footer";
 
 function App() {
