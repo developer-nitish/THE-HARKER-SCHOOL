@@ -18,7 +18,7 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> signup(@RequestBody Map<String, Object> payload) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(authService.signup(payload));
         } catch (IllegalStateException ex) {
@@ -29,7 +29,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> login(@RequestBody Map<String, Object> payload) {
         try {
             return ResponseEntity.ok(authService.login(payload));
         } catch (IllegalStateException ex) {
@@ -40,7 +40,7 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, Object> payload) {
         try {
             return ResponseEntity.ok(authService.requestPasswordReset(payload));
         } catch (IllegalArgumentException ex) {
@@ -49,7 +49,7 @@ public class AuthController {
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> payload) {
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, Object> payload) {
         try {
             return ResponseEntity.ok(authService.resetPassword(payload));
         } catch (IllegalArgumentException ex) {
