@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   LogIn,
   UserPlus,
@@ -14,15 +14,53 @@ import {
   Eye,
   EyeOff,
   RotateCcw,
+  Plus,
+  X,
+  Briefcase,
+  Calendar,
+  BookOpen,
+  Award,
+  MessageSquare,
+  Heart,
+  Droplets,
 } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const SUBJECTS_STORAGE_KEY = "ths_teacher_subjects";
+
+const DEFAULT_SUBJECTS = [
+  "Mathematics",
+  "Science",
+  "English",
+  "Hindi",
+  "Social Studies",
+  "Computer Science & AI",
+  "Robotics & STEM",
+  "Space Education",
+  "Financial Literacy",
+  "Physical Education",
+  "Art & Music",
+];
 
 const ROLES = [
   { value: "STUDENT", label: "Student" },
-  { value: "FACULTY", label: "Faculty" },
+  { value: "TEACHER", label: "Teacher" },
   { value: "PARENT", label: "Parent" },
+  { value: "STAFF", label: "Staff" },
   { value: "ADMIN", label: "Admin" },
+];
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const STAFF_CATEGORIES = [
+  "Accountant / Finance",
+  "Office / Front Desk",
+  "Transport / Bus Staff",
+  "Lab Assistant",
+  "Librarian",
+  "Security",
+  "Housekeeping / Maintenance",
+  "Other Staff",
 ];
 
 const INITIAL_LOGIN = {
@@ -33,19 +71,56 @@ const INITIAL_LOGIN = {
 
 const INITIAL_SIGNUP = {
   role: "STUDENT",
-  registrationNumber: "",
-  mobileNumber: "",
+  // Common / Student
   fullName: "",
+  mobileNumber: "",
   email: "",
-  classOrDepartment: "",
+  dateOfBirth: "",
+  admissionDate: "",
+  parentMobileNumber: "",
+  className: "",
+  registrationNumber: "",
+  bloodGroup: "",
+  // Teacher
+  selectedSubjectOption: "",
+  customSubjectInput: "",
+  subjects: [],
+  employeeId: "",
+  dateOfJoining: "",
+  teacherMessage: "",
+  interests: "",
+  achievements: "",
+  // Parent
+  sonMobileNumber: "",
+  occupation: "",
+  // Staff
+  staffCategory: "",
+  workDetails: "",
+  // Password
   password: "",
   confirmPassword: "",
+};
+
+const loadStoredSubjects = () => {
+  try {
+    const raw = localStorage.getItem(SUBJECTS_STORAGE_KEY);
+    if (!raw) return DEFAULT_SUBJECTS;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_SUBJECTS;
+    return Array.from(
+      new Set([...DEFAULT_SUBJECTS, ...parsed.map((s) => String(s).trim()).filter(Boolean)])
+    );
+  } catch {
+    return DEFAULT_SUBJECTS;
+  }
 };
 
 const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
   const [mode, setMode] = useState("login");
   const [loginForm, setLoginForm] = useState(INITIAL_LOGIN);
   const [signupForm, setSignupForm] = useState(INITIAL_SIGNUP);
+  const [subjectOptions, setSubjectOptions] = useState(loadStoredSubjects);
+
   const [forgotIdentifier, setForgotIdentifier] = useState("");
   const [resetOtp, setResetOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -54,6 +129,14 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SUBJECTS_STORAGE_KEY, JSON.stringify(subjectOptions));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [subjectOptions]);
 
   const resetFeedback = () => setStatus(null);
 
@@ -65,6 +148,56 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
     }
   };
 
+  const handleRoleSwitch = (nextRole) => {
+    resetFeedback();
+    setSignupForm((prev) => ({
+      ...INITIAL_SIGNUP,
+      role: nextRole,
+      fullName: prev.fullName,
+      mobileNumber: prev.mobileNumber,
+      email: prev.email,
+    }));
+  };
+
+  const persistNewSubjectOption = (subjectName) => {
+    const cleaned = subjectName.trim();
+    if (!cleaned) return "";
+    const existing = subjectOptions.find(
+      (item) => item.toLowerCase() === cleaned.toLowerCase()
+    );
+    const canonical = existing || cleaned;
+    if (!existing) {
+      setSubjectOptions((prev) => [...prev, canonical]);
+    }
+    return canonical;
+  };
+
+  const handleAddSubjectToTeacher = () => {
+    const candidate =
+      signupForm.customSubjectInput.trim() || signupForm.selectedSubjectOption.trim();
+    if (!candidate) return;
+
+    const canonical = persistNewSubjectOption(candidate);
+    setSignupForm((prev) => {
+      const alreadyAdded = prev.subjects.some(
+        (s) => s.toLowerCase() === canonical.toLowerCase()
+      );
+      return {
+        ...prev,
+        subjects: alreadyAdded ? prev.subjects : [...prev.subjects, canonical],
+        selectedSubjectOption: "",
+        customSubjectInput: "",
+      };
+    });
+  };
+
+  const handleRemoveTeacherSubject = (subjectToRemove) => {
+    setSignupForm((prev) => ({
+      ...prev,
+      subjects: prev.subjects.filter((s) => s !== subjectToRemove),
+    }));
+  };
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     resetFeedback();
@@ -72,7 +205,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
     if (!loginForm.identifier.trim() || !loginForm.password.trim()) {
       setStatus({
         type: "error",
-        text: "Registration Number ya Mobile Number aur Password dono bharein.",
+        text: "Enter both your registration/employee ID or mobile number and your password.",
       });
       return;
     }
@@ -108,7 +241,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
         type: "error",
         text:
           err.message === "Load failed" || err.message === "Failed to fetch"
-            ? `Backend (${API_BASE}) se connect nahi ho paya. Check karein ki Spring Boot port 8080 par chal raha hai.`
+            ? `Backend (${API_BASE}) could not connect. Check if Spring Boot is running on port 8080.`
             : err.message,
       });
     } finally {
@@ -116,68 +249,161 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
     }
   };
 
+  const validateSignup = (cleanMobile, cleanReg, cleanEmpId, cleanParentMob, cleanSonMob) => {
+    const { role, password, confirmPassword, fullName, email } = signupForm;
+
+    if (!fullName.trim()) {
+      return "Full name is required.";
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(cleanMobile)) {
+      return "Enter a valid 10-digit mobile number.";
+    }
+
+    if (role === "STUDENT") {
+      if (!email.trim()) return "Gmail / Email is required for Student.";
+      if (!signupForm.dateOfBirth) return "Date of birth is required.";
+      if (!signupForm.admissionDate) return "Admission date is required.";
+      if (!/^[6-9][0-9]{9}$/.test(cleanParentMob)) {
+        return "Enter a valid 10-digit parent mobile number.";
+      }
+      if (!signupForm.className.trim()) return "Class is required.";
+      if (cleanReg.length < 3) {
+        return "Enter a registration number with at least 3 characters (e.g., THS-2026-001).";
+      }
+      if (!signupForm.bloodGroup) return "Select blood group.";
+    }
+
+    if (role === "TEACHER") {
+      if (!email.trim()) return "Email is required for Teacher.";
+      const pendingCustom = signupForm.customSubjectInput.trim();
+      const effectiveSubjects =
+        pendingCustom && !signupForm.subjects.includes(pendingCustom)
+          ? [...signupForm.subjects, pendingCustom]
+          : signupForm.subjects;
+      if (effectiveSubjects.length === 0) {
+        return "Select or add at least one subject for Teacher.";
+      }
+      if (!signupForm.className.trim()) return "Assigned class is required.";
+      if (!cleanEmpId) return "Employee ID is required.";
+      if (!signupForm.dateOfJoining) return "Date of joining is required.";
+    }
+
+    if (role === "PARENT") {
+      if (!/^[6-9][0-9]{9}$/.test(cleanSonMob)) {
+        return "Enter a valid 10-digit son/student mobile number.";
+      }
+      if (!signupForm.occupation.trim()) return "Occupation is required.";
+    }
+
+    if (role === "STAFF") {
+      if (!cleanEmpId) return "Employee ID is required for Staff.";
+      if (!signupForm.staffCategory) return "Select which staff category applies.";
+      if (!signupForm.workDetails.trim()) return "Work details are required.";
+    }
+
+    if (role === "ADMIN") {
+      if (!email.trim()) return "Email is required for Admin.";
+    }
+
+    if (password.length < 6) {
+      return "Password must be at least 6 characters long.";
+    }
+
+    if (password !== confirmPassword) {
+      return "Password and confirm password do not match.";
+    }
+
+    return null;
+  };
+
   const handleSignupSubmit = async (e) => {
     e.preventDefault();
     resetFeedback();
 
     const cleanReg = signupForm.registrationNumber.trim().toUpperCase();
+    const cleanEmpId = signupForm.employeeId.trim().toUpperCase();
     const cleanMobile = signupForm.mobileNumber.replace(/\D/g, "");
+    const cleanParentMob = signupForm.parentMobileNumber.replace(/\D/g, "");
+    const cleanSonMob = signupForm.sonMobileNumber.replace(/\D/g, "");
 
-    if (cleanReg.length < 3) {
-      setStatus({
-        type: "error",
-        text: "Registration Number kam se kam 3 characters ka dalein (e.g. THS-2026-001).",
-      });
+    const validationError = validateSignup(
+      cleanMobile,
+      cleanReg,
+      cleanEmpId,
+      cleanParentMob,
+      cleanSonMob
+    );
+    if (validationError) {
+      setStatus({ type: "error", text: validationError });
       return;
     }
 
-    if (!/^[6-9][0-9]{9}$/.test(cleanMobile)) {
-      setStatus({
-        type: "error",
-        text: "Valid 10-digit Mobile Number dalein (6-9 se start).",
-      });
-      return;
+    // Ensure typed custom subject is saved in dropdown options before submit
+    let finalSubjects = [...signupForm.subjects];
+    const customTrimmed = signupForm.customSubjectInput.trim();
+    if (customTrimmed) {
+      const canonical = persistNewSubjectOption(customTrimmed);
+      if (!finalSubjects.some((s) => s.toLowerCase() === canonical.toLowerCase())) {
+        finalSubjects.push(canonical);
+      }
     }
 
-    if (signupForm.password.length < 6) {
-      setStatus({
-        type: "error",
-        text: "Password kam se kam 6 characters ka hona chahiye.",
-      });
-      return;
-    }
-
-    if (signupForm.password !== signupForm.confirmPassword) {
-      setStatus({
-        type: "error",
-        text: "Password aur Confirm Password match nahi kar rahe hain.",
-      });
-      return;
-    }
+    const payload = {
+      role: signupForm.role,
+      fullName: signupForm.fullName.trim(),
+      mobileNumber: cleanMobile,
+      email: signupForm.email.trim(),
+      password: signupForm.password,
+      ...(signupForm.role === "STUDENT" && {
+        dateOfBirth: signupForm.dateOfBirth,
+        admissionDate: signupForm.admissionDate,
+        parentMobileNumber: cleanParentMob,
+        className: signupForm.className.trim(),
+        registrationNumber: cleanReg,
+        bloodGroup: signupForm.bloodGroup,
+      }),
+      ...(signupForm.role === "TEACHER" && {
+        subjects: finalSubjects,
+        className: signupForm.className.trim(),
+        employeeId: cleanEmpId,
+        dateOfJoining: signupForm.dateOfJoining,
+        teacherMessage: signupForm.teacherMessage.trim(),
+        interests: signupForm.interests.trim(),
+        achievements: signupForm.achievements.trim(),
+      }),
+      ...(signupForm.role === "PARENT" && {
+        sonMobileNumber: cleanSonMob,
+        occupation: signupForm.occupation.trim(),
+      }),
+      ...(signupForm.role === "STAFF" && {
+        employeeId: cleanEmpId,
+        staffCategory: signupForm.staffCategory,
+        workDetails: signupForm.workDetails.trim(),
+      }),
+    };
 
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          role: signupForm.role,
-          registrationNumber: cleanReg,
-          mobileNumber: cleanMobile,
-          fullName: signupForm.fullName.trim(),
-          email: signupForm.email.trim(),
-          classOrDepartment: signupForm.classOrDepartment.trim(),
-          password: signupForm.password,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.message || "Signup failed.");
       }
 
+      const idSummary =
+        data?.user?.registrationNumber ||
+        data?.user?.employeeId ||
+        data?.user?.role ||
+        signupForm.role;
+
       setStatus({
         type: "success",
-        text: `${data.message} Reg No: ${data.user.registrationNumber} | Mobile: ${data.user.mobileNumber}`,
+        text: `${data.message} (${idSummary}) | Mobile: ${cleanMobile}`,
       });
       setSignupForm(INITIAL_SIGNUP);
       setMode("login");
@@ -186,7 +412,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
         type: "error",
         text:
           err.message === "Load failed" || err.message === "Failed to fetch"
-            ? `Backend (${API_BASE}) se connect nahi ho paya. Check karein ki Spring Boot port 8080 par chal raha hai.`
+            ? `Backend (${API_BASE}) could not connect. Check if Spring Boot is running on port 8080.`
             : err.message,
       });
     } finally {
@@ -201,7 +427,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
     if (!forgotIdentifier.trim()) {
       setStatus({
         type: "error",
-        text: "Registration Number ya Mobile Number enter karein.",
+        text: "Enter your registration number, employee ID, or mobile number.",
       });
       return;
     }
@@ -231,7 +457,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
         type: "error",
         text:
           err.message === "Load failed" || err.message === "Failed to fetch"
-            ? `Backend (${API_BASE}) se connect nahi ho paya.`
+            ? `Backend (${API_BASE}) not connected.`
             : err.message,
       });
     } finally {
@@ -246,7 +472,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
     if (!resetOtp.trim() || newPassword.length < 6) {
       setStatus({
         type: "error",
-        text: "OTP aur kam se kam 6 character ka New Password dein.",
+        text: "Enter the OTP and a new password that is at least 6 characters long.",
       });
       return;
     }
@@ -281,7 +507,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
         type: "error",
         text:
           err.message === "Load failed" || err.message === "Failed to fetch"
-            ? `Backend (${API_BASE}) se connect nahi ho paya.`
+            ? `Backend (${API_BASE}) not connected.`
             : err.message,
       });
     } finally {
@@ -289,16 +515,791 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
     }
   };
 
+  const renderRoleSpecificFields = () => {
+    switch (signupForm.role) {
+      case "STUDENT":
+        return (
+          <>
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Full Name *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <User size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Student full name"
+                  value={signupForm.fullName}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, fullName: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit mobile number"
+                  value={signupForm.mobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, mobileNumber: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Gmail / Email *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Mail size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="student@gmail.com"
+                  value={signupForm.email}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Parent Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit parent mobile"
+                  value={signupForm.parentMobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({
+                      ...prev,
+                      parentMobileNumber: e.target.value,
+                    }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Date of Birth *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Calendar size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={signupForm.dateOfBirth}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, dateOfBirth: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Admission Date *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Calendar size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={signupForm.admissionDate}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, admissionDate: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-4">
+              <label className="form-label small fw-semibold">
+                Class *
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Grade 8 / Class 6"
+                value={signupForm.className}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({ ...prev, className: e.target.value }))
+                }
+                required
+              />
+            </div>
+
+            <div className="col-12 col-md-5">
+              <label className="form-label small fw-semibold">
+                Registration Number (Reg No) *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <KeyRound size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="e.g. THS-2026-001"
+                  value={signupForm.registrationNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({
+                      ...prev,
+                      registrationNumber: e.target.value,
+                    }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-3">
+              <label className="form-label small fw-semibold">
+                Blood Group *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Droplets size={15} className="text-danger" />
+                </span>
+                <select
+                  className="form-select"
+                  value={signupForm.bloodGroup}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, bloodGroup: e.target.value }))
+                  }
+                  required
+                >
+                  <option value="">Select</option>
+                  {BLOOD_GROUPS.map((bg) => (
+                    <option key={bg} value={bg}>
+                      {bg}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </>
+        );
+
+      case "TEACHER":
+        return (
+          <>
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Full Name *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <User size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Teacher full name"
+                  value={signupForm.fullName}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, fullName: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit mobile number"
+                  value={signupForm.mobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, mobileNumber: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Email *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Mail size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="teacher@theharkerschool.in"
+                  value={signupForm.email}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Class *
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Grade 7 & 8 / Primary"
+                value={signupForm.className}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({ ...prev, className: e.target.value }))
+                }
+                required
+              />
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Employee ID *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <KeyRound size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="e.g. THS-EMP-012"
+                  value={signupForm.employeeId}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, employeeId: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Date of Joining *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Calendar size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={signupForm.dateOfJoining}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({
+                      ...prev,
+                      dateOfJoining: e.target.value,
+                    }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Multiple Subjects: Dropdown + Save to Dropdown */}
+            <div className="col-12">
+              <label className="form-label small fw-semibold d-flex align-items-center gap-1">
+                <BookOpen size={14} className="text-success" />
+                <span>Subjects (Multiple allowed — new subject auto-saves to dropdown) *</span>
+              </label>
+
+              <div className="row g-2 mb-2">
+                <div className="col-12 col-md-5">
+                  <select
+                    className="form-select"
+                    value={signupForm.selectedSubjectOption}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSignupForm((prev) => ({
+                        ...prev,
+                        selectedSubjectOption: val,
+                        subjects:
+                          val &&
+                          !prev.subjects.some((s) => s.toLowerCase() === val.toLowerCase())
+                            ? [...prev.subjects, val]
+                            : prev.subjects,
+                      }));
+                    }}
+                  >
+                    <option value="">Select subject from list</option>
+                    {subjectOptions.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-12 col-sm-8 col-md-5">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Or type new subject (e.g. Vedic Maths)"
+                    value={signupForm.customSubjectInput}
+                    onChange={(e) =>
+                      setSignupForm((prev) => ({
+                        ...prev,
+                        customSubjectInput: e.target.value,
+                      }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddSubjectToTeacher();
+                      }
+                    }}
+                  />
+                </div>
+
+                <div className="col-12 col-sm-4 col-md-2">
+                  <button
+                    type="button"
+                    onClick={handleAddSubjectToTeacher}
+                    className="btn btn-outline-success w-100 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
+                  >
+                    <Plus size={15} />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              {signupForm.subjects.length > 0 && (
+                <div className="d-flex flex-wrap gap-2 p-2 rounded-3 bg-light border">
+                  {signupForm.subjects.map((sub) => (
+                    <span
+                      key={sub}
+                      className="badge text-bg-white border text-dark px-2 py-2 d-inline-flex align-items-center gap-1 fw-semibold"
+                    >
+                      <span>{sub}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTeacherSubject(sub)}
+                        className="btn btn-link p-0 text-danger lh-1"
+                        aria-label={`Remove ${sub}`}
+                      >
+                        <X size={13} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold d-flex align-items-center gap-1">
+                <Heart size={14} className="text-danger" />
+                <span>Interest</span>
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Robotics, Astronomy, Debate"
+                value={signupForm.interests}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({ ...prev, interests: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold d-flex align-items-center gap-1">
+                <Award size={14} className="text-warning" />
+                <span>Any Achievement</span>
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Best Educator Award, Olympiad Mentor"
+                value={signupForm.achievements}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({ ...prev, achievements: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className="col-12">
+              <label className="form-label small fw-semibold d-flex align-items-center gap-1">
+                <MessageSquare size={14} className="text-secondary" />
+                <span>Teacher Message</span>
+              </label>
+              <textarea
+                rows={2}
+                className="form-control"
+                placeholder="Write a brief teaching note or message for students/parents..."
+                value={signupForm.teacherMessage}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({
+                    ...prev,
+                    teacherMessage: e.target.value,
+                  }))
+                }
+              />
+            </div>
+          </>
+        );
+
+      case "PARENT":
+        return (
+          <>
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Full Name *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <User size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Parent full name"
+                  value={signupForm.fullName}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, fullName: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit parent mobile"
+                  value={signupForm.mobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, mobileNumber: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Son / Student Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit student mobile"
+                  value={signupForm.sonMobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({
+                      ...prev,
+                      sonMobileNumber: e.target.value,
+                    }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold d-flex align-items-center gap-1">
+                <Briefcase size={14} className="text-secondary" />
+                <span>Occupation *</span>
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Business, Engineer, Doctor, Service"
+                value={signupForm.occupation}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({ ...prev, occupation: e.target.value }))
+                }
+                required
+              />
+            </div>
+
+            <div className="col-12">
+              <label className="form-label small fw-semibold">
+                Email (Optional)
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Mail size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="parent@example.com"
+                  value={signupForm.email}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+          </>
+        );
+
+      case "STAFF":
+        return (
+          <>
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Name *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <User size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Staff full name"
+                  value={signupForm.fullName}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, fullName: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit mobile number"
+                  value={signupForm.mobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, mobileNumber: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Employee ID (Emp ID) *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <KeyRound size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="e.g. THS-STF-024"
+                  value={signupForm.employeeId}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, employeeId: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Select Which Staff *
+              </label>
+              <select
+                className="form-select"
+                value={signupForm.staffCategory}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({
+                    ...prev,
+                    staffCategory: e.target.value,
+                  }))
+                }
+                required
+              >
+                <option value="">Select staff role</option>
+                {STAFF_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-12">
+              <label className="form-label small fw-semibold">
+                Work Details *
+              </label>
+              <textarea
+                rows={2}
+                className="form-control"
+                placeholder="Describe assigned duties, shift, or work details..."
+                value={signupForm.workDetails}
+                onChange={(e) =>
+                  setSignupForm((prev) => ({ ...prev, workDetails: e.target.value }))
+                }
+                required
+              />
+            </div>
+
+            <div className="col-12">
+              <label className="form-label small fw-semibold">
+                Email (Optional)
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Mail size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="staff@theharkerschool.in"
+                  value={signupForm.email}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+          </>
+        );
+
+      case "ADMIN":
+      default:
+        return (
+          <>
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Name *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <User size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Admin full name"
+                  value={signupForm.fullName}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, fullName: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-6">
+              <label className="form-label small fw-semibold">
+                Mobile Number *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Phone size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="tel"
+                  className="form-control"
+                  placeholder="10-digit mobile number"
+                  value={signupForm.mobileNumber}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, mobileNumber: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="col-12">
+              <label className="form-label small fw-semibold">
+                Email *
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-white">
+                  <Mail size={15} className="text-secondary" />
+                </span>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="admin@theharkerschool.in"
+                  value={signupForm.email}
+                  onChange={(e) =>
+                    setSignupForm((prev) => ({ ...prev, email: e.target.value }))
+                  }
+                  required
+                />
+              </div>
+            </div>
+          </>
+        );
+    }
+  };
+
   return (
     <section
       id="login"
       className="py-5 bg-light border-top min-vh-100"
-      aria-label="Login, Signup and Forgot Password Portal"
+      aria-label="The Harker School Login, Signup and Forgot Password Portal"
     >
       <div className="container py-2">
         <div className="row justify-content-center">
-          <div className="col-12 col-md-10 col-lg-7 col-xl-6">
-            <div className="mb-3">
+          <div className="col-12 col-md-10 col-lg-8 col-xl-7">
+            <div className="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleBackClick}
@@ -306,9 +1307,12 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
               >
                 ← Back to Home
               </button>
+              <span className="text-secondary small">
+                Keni More, Khizersarai (Gaya Ji) • PIN 824233
+              </span>
             </div>
 
-            <div className="harker-3d-card p-4 p-md-5">
+            <div className="harker-3d-card p-4 p-md-5 bg-white rounded-4 shadow-sm border">
               <div className="text-center mb-4">
                 <span className="badge rounded-pill text-bg-light border text-success fw-bold px-3 py-2 mb-2 d-inline-flex align-items-center gap-1">
                   <GraduationCap size={15} className="text-warning" />
@@ -322,7 +1326,9 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
                     : "Forgot Password"}
                 </h2>
                 <p className="text-secondary small mb-0">
-                  Registration Number aur Mobile Number primary unique IDs hain.
+                  {mode === "signup"
+                    ? "Role select karein — Student, Teacher, Parent, Staff aur Admin ke hisab se fields dynamic update honge."
+                    : "Registration / Employee ID ya Mobile Number se login karein."}
                 </p>
               </div>
 
@@ -424,7 +1430,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
 
                   <div className="mb-3">
                     <label className="form-label small fw-semibold">
-                      Registration Number or Mobile Number *
+                      Registration / Employee ID or Mobile Number *
                     </label>
                     <div className="input-group">
                       <span className="input-group-text bg-white">
@@ -433,7 +1439,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
                       <input
                         type="text"
                         className="form-control"
-                        placeholder="e.g. THS-2026-001 or 7544044176"
+                        placeholder="e.g. THS-2026-001, THS-EMP-012 or 7544044176"
                         value={loginForm.identifier}
                         onChange={(e) =>
                           setLoginForm((prev) => ({
@@ -504,141 +1510,31 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
 
               {mode === "signup" && (
                 <form onSubmit={handleSignupSubmit}>
-                  <div className="row g-3">
-                    <div className="col-12 col-md-4">
-                      <label className="form-label small fw-semibold">
-                        Role *
-                      </label>
-                      <select
-                        className="form-select"
-                        value={signupForm.role}
-                        onChange={(e) =>
-                          setSignupForm((prev) => ({
-                            ...prev,
-                            role: e.target.value,
-                          }))
-                        }
-                      >
-                        {ROLES.map((r) => (
-                          <option key={r.value} value={r.value}>
+                  <div className="mb-4 p-3 rounded-3 bg-light border">
+                    <label className="form-label small fw-bold text-dark mb-2">
+                      Select Account Role *
+                    </label>
+                    <div className="d-flex flex-wrap gap-2">
+                      {ROLES.map((r) => {
+                        const active = signupForm.role === r.value;
+                        return (
+                          <button
+                            key={r.value}
+                            type="button"
+                            onClick={() => handleRoleSwitch(r.value)}
+                            className={`btn btn-sm px-3 py-2 fw-semibold ${
+                              active ? "btn-success text-white" : "btn-white bg-white border text-dark"
+                            }`}
+                          >
                             {r.label}
-                          </option>
-                        ))}
-                      </select>
+                          </button>
+                        );
+                      })}
                     </div>
+                  </div>
 
-                    <div className="col-12 col-md-8">
-                      <label className="form-label small fw-semibold">
-                        Registration Number (Unique Primary) *
-                      </label>
-                      <div className="input-group">
-                        <span className="input-group-text bg-white">
-                          <KeyRound size={15} className="text-secondary" />
-                        </span>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="e.g. THS-2026-101"
-                          value={signupForm.registrationNumber}
-                          onChange={(e) =>
-                            setSignupForm((prev) => ({
-                              ...prev,
-                              registrationNumber: e.target.value,
-                            }))
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Mobile Number (Unique Primary) *
-                      </label>
-                      <div className="input-group">
-                        <span className="input-group-text bg-white">
-                          <Phone size={15} className="text-secondary" />
-                        </span>
-                        <input
-                          type="tel"
-                          className="form-control"
-                          placeholder="10-digit mobile number"
-                          value={signupForm.mobileNumber}
-                          onChange={(e) =>
-                            setSignupForm((prev) => ({
-                              ...prev,
-                              mobileNumber: e.target.value,
-                            }))
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Full Name *
-                      </label>
-                      <div className="input-group">
-                        <span className="input-group-text bg-white">
-                          <User size={15} className="text-secondary" />
-                        </span>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter full name"
-                          value={signupForm.fullName}
-                          onChange={(e) =>
-                            setSignupForm((prev) => ({
-                              ...prev,
-                              fullName: e.target.value,
-                            }))
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Class / Department
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="e.g. Grade 8 / Science / Admin"
-                        value={signupForm.classOrDepartment}
-                        onChange={(e) =>
-                          setSignupForm((prev) => ({
-                            ...prev,
-                            classOrDepartment: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                      <label className="form-label small fw-semibold">
-                        Email (Optional)
-                      </label>
-                      <div className="input-group">
-                        <span className="input-group-text bg-white">
-                          <Mail size={15} className="text-secondary" />
-                        </span>
-                        <input
-                          type="email"
-                          className="form-control"
-                          placeholder="name@example.com"
-                          value={signupForm.email}
-                          onChange={(e) =>
-                            setSignupForm((prev) => ({
-                              ...prev,
-                              email: e.target.value,
-                            }))
-                          }
-                        />
-                      </div>
-                    </div>
+                  <div className="row g-3">
+                    {renderRoleSpecificFields()}
 
                     <div className="col-12 col-md-6">
                       <label className="form-label small fw-semibold">
@@ -650,10 +1546,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
                         placeholder="Min. 6 characters"
                         value={signupForm.password}
                         onChange={(e) =>
-                          setSignupForm((prev) => ({
-                            ...prev,
-                            password: e.target.value,
-                          }))
+                          setSignupForm((prev) => ({ ...prev, password: e.target.value }))
                         }
                         required
                       />
@@ -686,7 +1579,7 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
                       >
                         <UserPlus size={17} />
                         <span>
-                          {loading ? "Saving to MongoDB..." : "Create Account"}
+                          {loading ? "Saving to MongoDB..." : `Create ${signupForm.role} Account`}
                         </span>
                       </button>
                     </div>
@@ -698,13 +1591,13 @@ const LoginSignupPage = ({ onAuthSuccess, onBackHome }) => {
                 <div>
                   <form onSubmit={handleSendOtp} className="mb-3">
                     <label className="form-label small fw-semibold">
-                      Registered Mobile Number or Registration Number *
+                      Registered Mobile Number, Reg No or Employee ID *
                     </label>
                     <div className="input-group mb-2">
                       <input
                         type="text"
                         className="form-control"
-                        placeholder="e.g. THS-2026-101 or 7544044176"
+                        placeholder="e.g. THS-2026-101, THS-EMP-012 or 7544044176"
                         value={forgotIdentifier}
                         onChange={(e) => setForgotIdentifier(e.target.value)}
                         required

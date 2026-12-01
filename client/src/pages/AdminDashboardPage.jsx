@@ -175,7 +175,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to publish notice.");
 
-      setFeedback({ type: "success", text: "Notice publish ho gaya hai!" });
+      setFeedback({ type: "success", text: "Notice publish Successfully!" });
       setNoticeForm(INITIAL_NOTICE);
       loadAdminData();
     } catch (err) {
@@ -211,7 +211,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to publish quiz.");
 
-      setFeedback({ type: "success", text: `Quiz "${data.quiz?.title || quizForm.title}" publish ho gaya!` });
+      setFeedback({ type: "success", text: `Quiz "${data.quiz?.title || quizForm.title}" publish Successfully!` });
       setQuizForm(INITIAL_QUIZ);
     } catch (err) {
       setFeedback({ type: "error", text: err.message });
@@ -238,7 +238,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
 
       setFeedback({
         type: "success",
-        text: `Assignment "${data.assignment?.title || assignmentForm.title}" publish ho gaya!`,
+        text: `Assignment "${data.assignment?.title || assignmentForm.title}" publish Successfully!`,
       });
       setAssignmentForm(INITIAL_ASSIGNMENT);
     } catch (err) {
@@ -576,7 +576,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
 
             {filteredUsers.length === 0 ? (
               <p className="text-secondary small mb-0">
-                Is filter ke mutabik koi profile nahi mila.
+               Profile Is Not Available
               </p>
             ) : (
               <div className="table-responsive">
@@ -670,8 +670,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
             </h3>
             {parentsList.length === 0 ? (
               <p className="text-secondary small mb-0">
-                Abhi koi Parent account registered nahi hai.
-              </p>
+Parent Account Is Not Register               </p>
             ) : (
               <div className="row g-3">
                 {parentsList.map((parent) => (
@@ -801,7 +800,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
                 <h3 className="h5 fw-bold text-dark mb-3">Published Notices</h3>
                 {notices.length === 0 ? (
                   <p className="text-secondary small mb-0">
-                    Koi notice publish nahi hua hai.
+                    Currently Not Published Notice.
                   </p>
                 ) : (
                   <div className="d-flex flex-column gap-3">
@@ -1207,7 +1206,7 @@ const AdminDashboardPage = ({ user, onLogout, onBackHome }) => {
 
                 {visibleResults.length === 0 ? (
                   <p className="text-secondary small mb-0">
-                    Koi result record nahi mila.
+                    No result records found.
                   </p>
                 ) : (
                   <div className="table-responsive">

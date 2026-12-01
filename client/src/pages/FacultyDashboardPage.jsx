@@ -102,7 +102,7 @@ const FacultyDashboardPage = ({ user, onLogout, onBackHome }) => {
                 <span>Class Schedule ({schedules.length})</span>
               </h3>
               {schedules.length === 0 ? (
-                <p className="text-secondary small mb-0">Koi schedule nahi hai.</p>
+                <p className="text-secondary small mb-0">There is no schedule.</p>
               ) : (
                 <div className="table-responsive">
                   <table className="table table-bordered table-sm small mb-0">
