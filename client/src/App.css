@@ -182,3 +182,34 @@
     border-right-color: var(--border);
   }
 }
+/* Harker School Hero Background Image & Soft Scrim */
+.harker-hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.34; /* Zyada image dikhane ke liye 0.28–0.45 rakhein */
+  filter: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.harker-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 20, 18, 0.56) 0%,
+    rgba(3, 20, 18, 0.34) 55%,
+    rgba(3, 20, 18, 0.44) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.harker-hero-content {
+  position: relative;
+  z-index: 2;
+}
